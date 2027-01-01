@@ -2,10 +2,11 @@
 // v6 : postMessage aux clients pour forcer le rechargement quand une nouvelle version s'installe.
 // Même principe qu'AIM : cache-first, purge des anciens caches à l'activation.
 
-const CACHE_NAME = 'jan-v9';
+const CACHE_NAME = 'jan-v10';
 const ASSETS = [
   './',
   './index.html',
+  './jan3d.js',
   './manifest.json',
   './icon-192.svg',
   './icon-512.svg',
