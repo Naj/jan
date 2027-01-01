@@ -2479,7 +2479,7 @@ let lectureStories=[],lectureIdx=0,lectureQIdx=0,lectureScore=0,lectureQs=[];
 function loadState(){
   let d={};try{d=JSON.parse(localStorage.getItem('jan_state')||'{}');}catch(e){}
   return{stars:d.stars||0,xp:d.xp||0,streak:d.streak||0,lastDate:d.lastDate||'',earned:d.earned||[],played:d.played||{},
-    levels:d.levels||{},bestScore:d.bestScore||{},period:d.period||1,maxPeriod:d.maxPeriod||1,pl:d.pl||{},boss:d.boss||{},v:9};
+    levels:d.levels||{},bestScore:d.bestScore||{},period:d.period||1,maxPeriod:d.maxPeriod||1,pl:d.pl||{},boss:d.boss||{},defiJour:d.defiJour||'',v:9};
 }
 function saveState(){try{localStorage.setItem('jan_state',JSON.stringify(S));}catch(e){}}
 function P(){return S.period;}
@@ -2490,6 +2490,10 @@ function objCount(p){return OBJECTIVES[p].filter(o=>objMet(p,o)).length;}
 function countAllObj(){let n=0;for(let p=1;p<=5;p++)n+=objCount(p);return n;}
 function bossOpen(p){return objCount(p)>=BOSS_MIN_OBJ;}
 function addStars(n){S.stars+=n;saveState();document.getElementById('starCount').textContent=S.stars;}
+// Étoiles : 2 par bonne réponse, 3 au niveau Défi, 4 pour un super défi.
+// Fin d’exercice : 5 / 3 / 1 selon la réussite, +2 par niveau au-dessus du premier si la moitié est réussie.
+function etoilesReponse(q){return q._super?4:sessionKind==='mod'&&currentLevel===3&&!q._extra?3:2;}
+function bonusFin(pct,lvl){return pct>=.5?(pct>=.8?5:3)+2*((lvl||1)-1):1;}
 function addXp(n){S.xp+=n;updateXpBar();saveState();}
 function updateXpBar(){document.getElementById('xpFill').style.width=(Math.min(100,S.xp%100))+'%';}
 function checkStreak(){
@@ -2703,7 +2707,7 @@ function conclure(correct,q){
   _answered=true;adapter(correct,q);
   document.getElementById('qWordDisplay').style.visibility='visible';
   const fb=document.getElementById('feedbackCard');
-  if(correct){if(!q._extra)score++;addStars(q._super?4:2);addXp(10);playSound('correct');confetti();
+  if(correct){if(!q._extra)score++;addStars(etoilesReponse(q));addXp(10);playSound('correct');confetti();
     showFeedback(fb,true,q._super?'Super défi réussi ! Tu es incroyable ! 🔥':pick(['Bravo ! 🌟','Trop forte ! ⭐','Wahoo ! 🍄','Exactement ! 🎉']),q.explain);}
   else{addXp(2);playSound('wrong');
     showFeedback(fb,false,'Pas tout à fait… regarde bien !',q.explain);}
@@ -2735,7 +2739,8 @@ function finishQCM(){
   const total=nbComptees(),pct=score/total;
   if(sessionKind==='mod'){const r=recordResult(currentModule,currentLevel,score,total);checkBadges();showFinish(pct,score,total,r);}
   else if(sessionKind==='defi'){S.played.defi=(S.played.defi||0)+1;saveState();checkBadges();
-    const bonus=pct>=0.8?5:pct>=0.5?3:1;addStars(bonus);
+    // Le premier défi de la journée rapporte double ; on peut rejouer, au tarif normal
+    const jour=new Date().toISOString().split('T')[0],bonus=bonusFin(pct,1)*(S.defiJour===jour?1:2);S.defiJour=jour;addStars(bonus);
     finishChar(pct>=.8?'mario':'yoshi',pct>=.8?'Wahoo ! Défi du jour réussi !':'Yoshi ! Reviens demain pour un nouveau défi !');
     setFinishScreen(pct>=0.8?'🎯':'🌸',score+' / '+total+' bonnes réponses',pct>=0.8?'Défi réussi, championne !':'Continue, tu progresses !','+'+bonus+' ⭐','');
     showScreen('finishScreen');}
@@ -2747,10 +2752,10 @@ function finishChar(c,msg){
   document.getElementById('finishCharName').textContent={mario:'Mario',luigi:'Luigi',yoshi:'Yoshi',peach:'Peach',toad:'Toad',bowser:'Bowser'}[c]+' dit : « '+msg+' »';
 }
 function showFinish(pct,sc,total,r){
-  let bonus,emoji,msg,c,cm;
-  if(pct>=0.8){bonus=5;emoji='🏆';msg='Incroyable ! Tu as presque tout réussi !';c='mario';cm='Wahoo ! Tu es géniale, Jana !';playSound('win');confetti();}
-  else if(pct>=0.5){bonus=3;emoji='⭐';msg='C’est très bien ! Continue comme ça !';c='yoshi';cm='Yoshi ! Tu y arrives !';}
-  else{bonus=1;emoji='🌸';msg='On apprend en se trompant. Réessaie, tu vas y arriver !';c='toad';cm='Ne lâche rien, Jana !';}
+  const bonus=bonusFin(pct,currentLevel);let emoji,msg,c,cm;
+  if(pct>=0.8){emoji='🏆';msg='Incroyable ! Tu as presque tout réussi !';c='mario';cm='Wahoo ! Tu es géniale, Jana !';playSound('win');confetti();}
+  else if(pct>=0.5){emoji='⭐';msg='C’est très bien ! Continue comme ça !';c='yoshi';cm='Yoshi ! Tu y arrives !';}
+  else{emoji='🌸';msg='On apprend en se trompant. Réessaie, tu vas y arriver !';c='toad';cm='Ne lâche rien, Jana !';}
   if(r.leveledUp){c='luigi';cm='Mamma mia ! Nouveau niveau débloqué !';playSound('levelup');}
   addStars(bonus);finishChar(c,cm);
   let lu='';
@@ -2838,7 +2843,7 @@ function toggleStoryPeek(){const el=document.getElementById('storyPeek');const s
 function selectLectureAnswer(btn,correct,q){
   const grid=document.getElementById('lectureAnswers');grid.querySelectorAll('.answer-btn').forEach(b=>b.disabled=true);
   const fb=document.getElementById('lectureFeedback');
-  if(correct){btn.classList.add('correct');lectureScore++;addStars(2);addXp(10);playSound('correct');confetti();showFeedback(fb,true,'Bravo ! Bonne réponse ! 🌟',q.e);}
+  if(correct){btn.classList.add('correct');lectureScore++;addStars(currentLevel===3?3:2);addXp(10);playSound('correct');confetti();showFeedback(fb,true,'Bravo ! Bonne réponse ! 🌟',q.e);}
   else{btn.classList.add('wrong');addXp(2);playSound('wrong');grid.querySelectorAll('.answer-btn').forEach((b,i)=>{if(q.ans[i].correct)b.classList.add('reveal');});showFeedback(fb,false,'Relis l’histoire, la réponse y est !',q.e);}
   say3('coachL',correct?'joy':'think');
   document.getElementById('lectureNextBtn').className='next-btn show';
@@ -3166,7 +3171,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script>
 // Réglages de la boutique de JAN. Prix en étoiles, du moins cher au plus cher.
 Boutique.init({
-  cle:'jan_boutique',mascotte:['Nouki','💜'],prix:[5,8,12,16,20,26,34,45],
+  cle:'jan_boutique',mascotte:['Nouki','💜'],prix:[20,30,40,55,70,90,120,160],
   rassure:'Tes trophées restent à toi.',
   etoiles:()=>S.stars,ecran:id=>showScreen(id),accueil:()=>goHome(),avant:()=>{goHome();},
   son:playSound,dire:t=>speak(t,.9),fete:()=>confetti(),badges:()=>checkBadges(),
