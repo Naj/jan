@@ -1,13 +1,15 @@
-// JAN — Service Worker (v11)
+// JAN — Service Worker (v12)
+// v12 : exercices à manipuler (exercices.js), balance et crayons 3D.
 // v11 : boutique d'accessoires 3D (boutique.js, boutique.css).
 // v6 : postMessage aux clients pour forcer le rechargement quand une nouvelle version s'installe.
 // Même principe qu'AIM : cache-first, purge des anciens caches à l'activation.
 
-const CACHE_NAME = 'jan-v11';
+const CACHE_NAME = 'jan-v12';
 const ASSETS = [
   './',
   './index.html',
   './jan3d.js',
+  './exercices.js',
   './boutique.js',
   './boutique.css',
   './manifest.json',
