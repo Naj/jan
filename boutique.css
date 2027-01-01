@@ -1,0 +1,40 @@
+/* ═══════════ BOUTIQUE (identique dans AIM et JAN ; couleurs --bq-* dans index.html) ═══════════ */
+.bq-tete{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:linear-gradient(135deg,#FFE58A,#FFB95A);border-radius:var(--radius);padding:12px 20px;margin-bottom:16px;box-shadow:0 6px 0 #E59B3D;color:#3A2940}
+.bq-bourse{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+.bq-bourse b{font-family:var(--font-display);font-size:36px;line-height:1}.bq-etoile{font-size:28px}
+.bq-note{font-size:14px;font-weight:700;line-height:1.35;flex:1 1 240px}
+.bq-pop{animation:bqPop .6s}@keyframes bqPop{40%{transform:scale(1.5)}}
+.bq-duo{display:grid;gap:16px}
+.bq-cabine{position:sticky;top:76px;z-index:20;align-self:start;background:radial-gradient(circle at 50% 36%,#fff 0,var(--bq-clair) 45%,var(--bq-fond) 100%);border-radius:28px;padding:8px 16px 16px;text-align:center;box-shadow:0 6px 0 rgba(45,42,64,.12),0 0 0 6px rgba(255,255,255,.7),var(--shadow)}
+.bq-scene{height:200px;font-size:64px}.bq-scene canvas{cursor:grab}
+.no3d .bq-scene{height:auto;padding:24px 0}
+.bq-nom{font-family:var(--font-display);font-size:22px;font-weight:800;color:#3A2940;line-height:1.2;margin-bottom:10px}
+.bq-action{width:100%;max-width:420px;min-height:60px;border:none;border-radius:999px;font-family:var(--font-main);font-size:20px;font-weight:800;cursor:pointer;padding:10px 18px}
+.bq-action.bq-go{color:#fff;background:#1E8A4C;box-shadow:0 5px 0 #146237}
+.bq-action.bq-on{color:#fff;background:var(--bq-fort);box-shadow:0 5px 0 rgba(45,42,64,.3)}
+.bq-action.bq-off{color:#3A2940;background:#fff;box-shadow:0 5px 0 rgba(45,42,64,.18)}
+.bq-action:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(45,42,64,.2)}
+.bq-titre{font-family:var(--font-display);font-size:22px;font-weight:800;display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.bq-titre span{font-size:16px;color:#5E5A75;white-space:nowrap;align-self:center}
+.bq-rayons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.bq-rayon{border:none;border-radius:18px;background:#fff;padding:8px 4px;min-height:62px;font-family:var(--font-main);font-size:13px;font-weight:800;color:#3A2940;cursor:pointer;box-shadow:0 4px 0 rgba(45,42,64,.12)}
+.bq-rayon span{display:block;font-size:22px;line-height:1.25}
+.bq-rayon.on{background:var(--bq-fort);color:#fff;transform:translateY(3px);box-shadow:0 1px 0 rgba(45,42,64,.2)}
+.bq-grille{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding-bottom:8px}
+.bq-carte{border:4px solid transparent;border-radius:22px;background:#fff;padding:0 0 10px;overflow:hidden;cursor:pointer;font-family:var(--font-main);color:#3A2940;box-shadow:0 5px 0 rgba(45,42,64,.1),var(--shadow);display:flex;flex-direction:column}
+.bq-carte:active{transform:translateY(4px)}
+.bq-3d{display:block;height:124px;font-size:56px;line-height:124px;background:linear-gradient(#8FC4F2,#8A76D8)}
+.bq-carte b{display:block;font-size:15px;line-height:1.2;margin:8px 8px 5px;flex:1}
+.bq-carte small{align-self:center;font-size:15px;font-weight:800;background:#FFE9A8;border-radius:99px;padding:3px 14px}
+.bq-carte.cher small{background:#E9E7F0}
+.bq-carte.a-moi small{background:#D6F5E1}.bq-carte.mis small{background:#1E8A4C;color:#fff}
+.bq-carte.choisi{border-color:#FFB020}.bq-carte.mis{border-color:#1E8A4C}
+#navShop{position:relative}
+#navShop.bq-neuf::after{content:'';position:absolute;top:4px;left:calc(50% + 10px);width:12px;height:12px;border-radius:50%;background:#E5375E;border:2px solid #fff;animation:bqPop 1.6s infinite}
+.bq-parents{background:#fff;border-radius:var(--radius);padding:16px 18px;margin:14px 0;font-size:15px;line-height:1.5;box-shadow:var(--shadow)}
+@media(min-width:600px){.bq-grille{grid-template-columns:repeat(3,1fr)}.bq-scene{height:280px}.bq-rayon{font-size:15px}}
+@media(min-width:900px){
+  .bq-duo{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}
+  .bq-cabine{top:88px}.bq-scene{height:min(42vh,380px)}
+}
+@media(prefers-reduced-motion:reduce){#navShop.bq-neuf::after,.bq-pop{animation:none}}
