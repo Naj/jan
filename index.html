@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="JAN">
 <link rel="manifest" href="./manifest.json">
 <script defer src="./jan3d.js"></script>
+<link rel="stylesheet" href="./boutique.css">
+<style>:root{--bq-clair:#FFE9F4;--bq-fond:#E3B8EE;--bq-fort:#C2307A}#shopScreen>.back-btn{margin-bottom:12px}body:has(#shopScreen.active) :is(#floating-back-btn,#install-fab){display:none!important}</style>
 <title>JAN – Jana Active Neurones</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap');
@@ -635,6 +637,7 @@ html:not(.no3d) .finish-mario-wrap svg{width:64px;height:70px}
     </div>
     <div class="streak-pill" id="streakPill">🔥 0 jour de suite</div>
     <button class="tour-btn" onclick="openTour()">✨ Découvrir JAN</button>
+    <button class="tour-btn" onclick="Boutique.ouvrir()">🛍️ Boutique</button>
     </div>
   </div>
   <div class="period-card" id="periodCard"></div>
@@ -840,6 +843,11 @@ html:not(.no3d) .finish-mario-wrap svg{width:64px;height:70px}
   </div>
 </div>
 
+<!-- BOUTIQUE (remplie par boutique.js) -->
+<div class="screen" id="shopScreen">
+  <button class="back-btn" onclick="goHome()">← Retour</button>
+</div>
+
 <!-- TROPHEES SCREEN -->
 <div class="screen" id="trophiesScreen">
   <button class="back-btn" onclick="goHome()">← Retour</button>
@@ -864,6 +872,7 @@ html:not(.no3d) .finish-mario-wrap svg{width:64px;height:70px}
       <div><div class="parent-stat-num" id="pBadges">0</div><div class="parent-stat-label">🏅 badges</div></div>
     </div>
   </div>
+  <div class="bq-parents" id="bqParents"></div>
   <div class="parent-section-title">🗺️ Périodes du CP et objectifs</div>
   <div id="parentPeriodCard"></div>
   <div class="parent-module-card">
@@ -907,6 +916,9 @@ html:not(.no3d) .finish-mario-wrap svg{width:64px;height:70px}
   </button>
   <button class="nav-btn" onclick="showTrophies()">
     <span class="nav-icon">🏆</span><span class="nav-label">Trophées</span>
+  </button>
+  <button class="nav-btn" id="navShop" onclick="Boutique.ouvrir()">
+    <span class="nav-icon">🛍️</span><span class="nav-label">Boutique</span>
   </button>
   <button class="nav-btn" onclick="showParents()">
     <span class="nav-icon">👨‍👩‍👧</span><span class="nav-label">Parents</span>
@@ -2295,6 +2307,9 @@ ALL_MODS.forEach(m=>BADGES_DEF.push({id:'first_'+m,cat:'🍄 Premiers pas',emoji
   {id:'star300',cat:'⭐ Étoiles',emoji:'🌠',label:'300 étoiles',desc:'Gagne 300 étoiles',check:s=>s.stars>=300},
   {id:'streak3',cat:'🔥 Assiduité',emoji:'🔥',label:'3 jours de suite',desc:'Reviens 3 jours de suite',check:s=>s.streak>=3},
   {id:'streak7',cat:'🔥 Assiduité',emoji:'📅',label:'7 jours de suite',desc:'Reviens 7 jours de suite',check:s=>s.streak>=7},
+  {id:'shop1',cat:'🛍️ Boutique',emoji:'🛍️',label:'Premier accessoire',desc:'Choisis un objet à la boutique',check:()=>!!window.Boutique&&Boutique.compte()>=1},
+  {id:'shop8',cat:'🛍️ Boutique',emoji:'👒',label:'Garde-robe',desc:'Aie 8 objets de la boutique',check:()=>!!window.Boutique&&Boutique.compte()>=8},
+  {id:'shopall',cat:'🛍️ Boutique',emoji:'💎',label:'Collection complète',desc:'Aie tous les objets de la boutique',check:()=>!!window.Boutique&&Boutique.compte()>=Boutique.total},
   {id:'allmod',cat:'🔥 Assiduité',emoji:'🌈',label:'Touche à tout',desc:'Essaie les 12 activités',check:s=>ALL_MODS.every(m=>(s.played||{})[m])},
 ].forEach(b=>BADGES_DEF.push(b));
 MARIO_TROPHIES.forEach(t=>BADGES_DEF.push({id:t.id,cat:'🎮 Trophées Mario',emoji:{mario:'🔴',luigi:'💚',yoshi:'🦖',peach:'👑',toad:'🍄',bowser:'👾'}[t.char],label:t.name,desc:t.desc,check:t.check}));
@@ -2778,7 +2793,8 @@ const TOUR=[
   {v:['worlds',''],fb:'🗺️',t:'5 mondes à explorer',x:'Réussis tes objectifs pour ouvrir le monde suivant.'},
   {v:['pos',{ref:'table',objs:[['sur','🐱']]}],fb:'🐱',t:'Des exercices en 3D',x:'Fais tourner la scène avec ton doigt. Où est le chat ? Sur la table !'},
   {v:['castle','7'],fb:'🏰',t:'Un château à conquérir',x:'Chaque bonne réponse allume une fenêtre. Il en faut 7 pour gagner !'},
-  {v:['trophy','peach_queen|'],fb:'🏆',t:'Des trophées à gagner',x:'Touche un trophée pour l’admirer de tous les côtés. À toi de jouer !'},
+  {v:['trophy','peach_queen|'],fb:'🏆',t:'Des trophées à gagner',x:'Touche un trophée pour l’admirer de tous les côtés.'},
+  {v:['cabine',{tete:'licorne',yeux:'coeur',decor:'bulles'}],fb:'🛍️',t:'Une boutique pour Nouki',x:'Échange tes étoiles contre des chapeaux, des lunettes et des décors. À toi de jouer !'},
 ];
 let tourIdx=0;
 function openTour(){tourIdx=0;document.getElementById('tour').classList.add('open');renderTour();}
@@ -2801,6 +2817,7 @@ function is3DOn(){try{return localStorage.getItem('jan_3d')!=='off';}catch(e){re
 function toggle3D(){const on=!is3DOn();try{localStorage.setItem('jan_3d',on?'on':'off');}catch(e){}if(window.JAN3D){if(on)JAN3D.start();else JAN3D.stop();}label3D();}
 function label3D(){document.getElementById('btn3d').textContent=is3DOn()?'✅ Activées (toucher pour couper)':'⬜ Coupées (toucher pour activer)';}
 function renderParents(){
+  Boutique.parents();
   label3D();
   document.getElementById('pStars').textContent=S.stars;document.getElementById('pStreak').textContent=S.streak;
   document.getElementById('pBadges').textContent=S.earned.filter(e=>BADGES_DEF.some(b=>b.id===e)).length+' / '+BADGES_DEF.length;
@@ -2827,7 +2844,7 @@ function applyOverride(){
 function resetProgress(){
   if(!confirm('Remettre à zéro toute la progression de Jana ?'))return;
   S={stars:0,xp:0,streak:0,lastDate:'',earned:[],played:{},levels:{},bestScore:{},period:1,maxPeriod:1,pl:{},boss:{},v:9};
-  saveState();document.getElementById('starCount').textContent='0';document.getElementById('xpFill').style.width='0%';
+  Boutique.vider();saveState();document.getElementById('starCount').textContent='0';document.getElementById('xpFill').style.width='0%';
   document.getElementById('streakPill').textContent='🔥 0 jour de suite';goHome();
 }
 
@@ -2967,6 +2984,16 @@ document.addEventListener('DOMContentLoaded',()=>{
   window.addEventListener('online',()=>document.body.classList.remove('offline'));
   window.addEventListener('offline',()=>document.body.classList.add('offline'));
   if(!navigator.onLine)document.body.classList.add('offline');
+});
+</script>
+<script src="./boutique.js"></script>
+<script>
+// Réglages de la boutique de JAN. Prix en étoiles, du moins cher au plus cher.
+Boutique.init({
+  cle:'jan_boutique',mascotte:['Nouki','💜'],prix:[5,8,12,16,20,26,34,45],
+  rassure:'Tes trophées restent à toi.',
+  etoiles:()=>S.stars,ecran:id=>showScreen(id),accueil:()=>goHome(),avant:()=>{goHome();},
+  son:playSound,dire:t=>speak(t,.9),fete:()=>confetti(),badges:()=>checkBadges(),
 });
 </script>
 </body>
